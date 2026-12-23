@@ -1,0 +1,16 @@
+{
+  "stages": [
+    {
+      "target": "potted plant",
+      "report": "approach-1.json",
+      "reached": false
+    }
+  ],
+  "completed": false,
+  "start_position": [
+    1.439267873764038,
+    -0.42641574144363403,
+    0.2677445709705353
+  ],
+  "start_yaw_deg": -22.304118338223955
+}

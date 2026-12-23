@@ -1,0 +1,82 @@
+{
+  "goal": "Walk toward the potted plant and stop in front of it.",
+  "rounds": [
+    {
+      "image": "approach-1-round-1.png",
+      "response": "turn right 15 degree, turn right 30 degree, forward 25 cm",
+      "inference_wait_s": 18.218620917061344,
+      "before": [
+        [
+          0.4125079810619354,
+          -0.11259829998016357,
+          0.7846022844314575
+        ],
+        0.4685094403555106
+      ],
+      "proposed_action": {
+        "kind": "right",
+        "amount": 15.0
+      },
+      "target_check": {
+        "reason": "target_turn_confirmed",
+        "detection": {
+          "bbox": [
+            264.5679626464844,
+            152.03160095214844,
+            307.3023986816406,
+            229.35635375976562
+          ],
+          "score": 0.6484546661376953
+        },
+        "target_bearing_deg": 33.706428322812435,
+        "target_depth_m": 2.479285955429077
+      },
+      "action": {
+        "kind": "right",
+        "amount": 15.0
+      },
+      "continuous_target_tracking": [
+        {
+          "time_s": 0.00041658501140773296,
+          "position": [
+            0.41246530413627625,
+            -0.11309707164764404,
+            0.7845475077629089
+          ],
+          "target_bearing_deg": 33.706428322812435,
+          "target_depth_m": 2.479285955429077,
+          "front_clearance_m": 3.7263567447662354,
+          "speed_m_s": 0.0,
+          "bbox": [
+            264.5679626464844,
+            152.03160095214844,
+            307.3023986816406,
+            229.35635375976562
+          ],
+          "tracker_failure": "target_clipped"
+        }
+      ],
+      "after": [
+        [
+          0.41246485710144043,
+          -0.11309736967086792,
+          0.7845474481582642
+        ],
+        0.4688249664480289
+      ]
+    }
+  ],
+  "ended_by": "target_tracking_lost",
+  "approach_target": "potted plant",
+  "door_distance_m": 4.334343312680721,
+  "door_lateral_offset_m": 2.6263702297210694,
+  "door_facing_error_deg": 64.54363978504196,
+  "hallway_contacts": [],
+  "final_position": [
+    0.41362977027893066,
+    -0.10934331268072128,
+    0.7846429347991943
+  ],
+  "stopped_in_doorway_approach": false,
+  "target_standoff_reached": false
+}

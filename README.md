@@ -13,6 +13,7 @@
 - `integrations/` 包含 ZED 采图、NaVIDA 推理、动作接口、SONIC 与 MuJoCo 的集成代码。
 - `tests/` 包含命令解析和运动接口的离线测试。
 - `patches/sonic-integration.patch` 记录本项目对 SONIC 源码的修改。
+- [`experiments/hallway_yaw_20261223/`](experiments/hallway_yaw_20261223/) 保存 15 次走廊仿真起始朝向对照实验的报告、数据和关键帧。
 
 ## 依赖与复现
 

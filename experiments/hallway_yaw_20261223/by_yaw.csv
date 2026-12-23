@@ -1,0 +1,4 @@
+requested_yaw_deg,trials,completed,route_failure,route_error,setup_error,strict_doorway_pass,raw_turn_mismatch,turn_checked_count,mean_successful_door_distance_m
+0,5,5,0,0,0,1,2,2,0.8256
+25,5,1,4,0,0,0,0,4,0.859
+-25,5,2,3,0,0,0,0,4,0.8286

@@ -1,0 +1,82 @@
+{
+  "goal": "Walk toward the potted plant and stop in front of it.",
+  "rounds": [
+    {
+      "image": "approach-1-round-1.png",
+      "response": "turn right 15 degree, turn right 30 degree, forward 25 cm",
+      "inference_wait_s": 18.32584185199812,
+      "before": [
+        [
+          -0.024678245186805725,
+          0.012729688547551632,
+          0.7855938673019409
+        ],
+        0.4813623328515591
+      ],
+      "proposed_action": {
+        "kind": "right",
+        "amount": 15.0
+      },
+      "target_check": {
+        "reason": "target_turn_confirmed",
+        "detection": {
+          "bbox": [
+            273.7791442871094,
+            151.62850952148438,
+            307.4725646972656,
+            220.11656188964844
+          ],
+          "score": 0.39032644033432007
+        },
+        "target_bearing_deg": 34.63655292596343,
+        "target_depth_m": 2.8381288051605225
+      },
+      "action": {
+        "kind": "right",
+        "amount": 15.0
+      },
+      "continuous_target_tracking": [
+        {
+          "time_s": 0.00041696312837302685,
+          "position": [
+            -0.02503308467566967,
+            0.012603025883436203,
+            0.7855287194252014
+          ],
+          "target_bearing_deg": 34.63655292596343,
+          "target_depth_m": 2.8381288051605225,
+          "front_clearance_m": 1.8247264623641968,
+          "speed_m_s": 0.0,
+          "bbox": [
+            273.7791442871094,
+            151.62850952148438,
+            307.4725646972656,
+            220.11656188964844
+          ],
+          "tracker_failure": "too_few_matches"
+        }
+      ],
+      "after": [
+        [
+          -0.025036243721842766,
+          0.012618042528629303,
+          0.7855279445648193
+        ],
+        0.48648180559961335
+      ]
+    }
+  ],
+  "ended_by": "target_tracking_lost",
+  "approach_target": "potted plant",
+  "door_distance_m": 4.210788822174072,
+  "door_lateral_offset_m": 3.0620668129622937,
+  "door_facing_error_deg": 63.062798686298194,
+  "hallway_contacts": [],
+  "final_position": [
+    -0.022066812962293625,
+    0.014211177825927734,
+    0.785662829875946
+  ],
+  "stopped_in_doorway_approach": false,
+  "target_standoff_reached": false
+}

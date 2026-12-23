@@ -1,0 +1,26 @@
+{
+  "stages": [
+    {
+      "target": "potted plant",
+      "report": "approach-1.json",
+      "reached": true
+    },
+    {
+      "left_turn_deg": 90.0,
+      "completed": true,
+      "measured_deg": 86.56516720649938
+    },
+    {
+      "target": "closed office door",
+      "report": "approach-2.json",
+      "reached": true
+    }
+  ],
+  "completed": true,
+  "start_position": [
+    0.08345668017864227,
+    0.06611604243516922,
+    0.78305983543396
+  ],
+  "start_yaw_deg": -23.289038262084187
+}

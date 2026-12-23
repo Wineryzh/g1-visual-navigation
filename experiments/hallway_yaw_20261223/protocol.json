@@ -1,0 +1,47 @@
+{
+  "command": [
+    "GR00T-WholeBodyControl-main/.venv_sim_host/bin/python",
+    "-u",
+    "integrations/sonic_sim_walk_check.py",
+    "--hallway",
+    "--max-steps",
+    "2",
+    "--continuous-target",
+    "--approach-target",
+    "potted plant",
+    "--then-left-deg",
+    "90",
+    "--then-approach-target",
+    "closed office door",
+    "--navida-goal",
+    "Walk toward the potted plant and stop in front of it."
+  ],
+  "yaw_order_deg": [
+    0,
+    25,
+    -25,
+    25,
+    -25,
+    0,
+    -25,
+    0,
+    25,
+    0,
+    -25,
+    25,
+    -25,
+    25,
+    0
+  ],
+  "source_sha256": {
+    "sonic_sim_walk_check.py": "949382dc3a960de79057ec0a573ae5668a321d02954d81f01a2f0d894621a9ae",
+    "sonic_sim_camera.py": "685df6e969660186ab50e3ca12997e3dd82c60c8a0763339c874d1a60d24a8c1",
+    "sonic_sim_hallway.py": "14aaf896b4aff820bf289e38eda9ea988bf05108c23cb1d483a2941d207b8a7a",
+    "navida_worker.py": "b0a1658fc7a88f1eda44a670f406bfbe50b321c02c560e51d1b7cf3f9510b1c7",
+    "navida_target_check.py": "f533b796a8439f05abe6fddde6d7e53bb88cb1ae51d45a0d899bc73221492174"
+  },
+  "initial_turn_mismatch": "Raw left/right with detector bearing within 7 degrees or wrong side.",
+  "route_completed": "Pipeline target standoff, upright and no recorded hallway contacts.",
+  "strict_doorway_pass": "Door gap 0.4 to 0.8 m, lateral offset <= 0.25 m, facing error <= 30 degrees, upright and no contacts.",
+  "notes": "Headless MuJoCo only. No robot connection. Positive setpoint yaw is left. The 0-degree setpoint is along the corridor axis. Nonzero headings use the existing SONIC turn routine before navigation. The route between the two targets has a prescribed 90-degree left turn."
+}

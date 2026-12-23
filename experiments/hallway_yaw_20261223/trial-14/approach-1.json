@@ -1,0 +1,84 @@
+{
+  "goal": "Walk toward the potted plant and stop in front of it.",
+  "rounds": [
+    {
+      "image": "approach-1-round-1.png",
+      "response": "turn right 15 degree, turn right 15 degree, forward 25 cm",
+      "inference_wait_s": 18.154002808965743,
+      "before": [
+        [
+          0.2222892791032791,
+          -0.04859377071261406,
+          0.7836722135543823
+        ],
+        0.4300376340681906
+      ],
+      "proposed_action": {
+        "kind": "right",
+        "amount": 15.0
+      },
+      "target_check": {
+        "reason": "target_turn_confirmed",
+        "detection": {
+          "bbox": [
+            264.69793701171875,
+            146.6672821044922,
+            307.55999755859375,
+            218.36846923828125
+          ],
+          "score": 0.7128211259841919
+        },
+        "target_bearing_deg": 33.74526128328063,
+        "target_depth_m": 2.650728225708008
+      },
+      "action": {
+        "kind": "right",
+        "amount": 15.0
+      },
+      "continuous_target_tracking": [
+        {
+          "time_s": 0.00041475798934698105,
+          "position": [
+            0.22233068943023682,
+            -0.048691991716623306,
+            0.7837086915969849
+          ],
+          "target_bearing_deg": 33.74526128328063,
+          "target_depth_m": 2.650728225708008,
+          "front_clearance_m": 3.8792285919189453,
+          "speed_m_s": 0.0,
+          "bbox": [
+            264.69793701171875,
+            146.6672821044922,
+            307.55999755859375,
+            218.36846923828125
+          ],
+          "tracker_failure": "target_clipped"
+        }
+      ],
+      "after": [
+        [
+          0.2222779393196106,
+          -0.04856996238231659,
+          0.7838679552078247
+        ],
+        0.4214360935562451
+      ]
+    }
+  ],
+  "ended_by": "target_tracking_lost",
+  "approach_target": "potted plant",
+  "door_distance_m": 4.2721680797636505,
+  "door_lateral_offset_m": 2.8245643162727356,
+  "door_facing_error_deg": 67.42996668126811,
+  "hallway_contacts": [
+    "hall_cabinet"
+  ],
+  "final_position": [
+    0.2154356837272644,
+    -0.047168079763650894,
+    0.7846792340278625
+  ],
+  "stopped_in_doorway_approach": false,
+  "target_standoff_reached": false
+}

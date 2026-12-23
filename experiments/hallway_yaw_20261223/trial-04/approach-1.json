@@ -1,0 +1,51 @@
+{
+  "goal": "Walk toward the potted plant and stop in front of it.",
+  "rounds": [
+    {
+      "image": "approach-1-round-1.png",
+      "response": "turn right 15 degree, turn right 45 degree, turn right 30 degree",
+      "inference_wait_s": 18.838760673999786,
+      "before": [
+        [
+          0.11395138502120972,
+          0.14734210073947906,
+          0.7823387384414673
+        ],
+        0.44562043598583473
+      ],
+      "proposed_action": {
+        "kind": "right",
+        "amount": 15.0
+      },
+      "target_check": {
+        "reason": "target_not_localized",
+        "detection": null
+      },
+      "action": {
+        "kind": "stop",
+        "amount": 0.0
+      },
+      "after": [
+        [
+          0.114113450050354,
+          0.1480347365140915,
+          0.7823120355606079
+        ],
+        0.4447064991816031
+      ]
+    }
+  ],
+  "ended_by": "target_not_localized",
+  "approach_target": "potted plant",
+  "door_distance_m": 4.076139724254608,
+  "door_lateral_offset_m": 2.928769783079624,
+  "door_facing_error_deg": 65.93018831583466,
+  "hallway_contacts": [],
+  "final_position": [
+    0.11123021692037582,
+    0.14886027574539185,
+    0.7827309966087341
+  ],
+  "stopped_in_doorway_approach": false,
+  "target_standoff_reached": false
+}
