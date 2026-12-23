@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv*/
+.env
+/GR00T-WholeBodyControl-main/
+/models/
+/experiment_recordings/
+/integrations/zed_left_test.png
+/integrations/sonic_model_check
+*.log
+*.svo2
+*.mp4
+*.zip
+*.onnx
+*.plan
+*.safetensors

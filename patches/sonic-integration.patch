@@ -1,0 +1,231 @@
+diff --git a/gear_sonic/scripts/run_sim_loop.py b/gear_sonic/scripts/run_sim_loop.py
+index 9115e77..8b1155e 100644
+--- a/gear_sonic/scripts/run_sim_loop.py
++++ b/gear_sonic/scripts/run_sim_loop.py
+@@ -8,7 +8,7 @@ from typing import Dict
+ 
+ import tyro
+ 
+-from gear_sonic.utils.mujoco_sim.simulator_factory import SimulatorFactory, init_channel
++from gear_sonic.utils.mujoco_sim.simulator_factory import SimulatorFactory
+ from gear_sonic.utils.mujoco_sim.configs import SimLoopConfig
+ from gear_sonic.data.robot_model.instantiation.g1 import (
+     instantiate_g1_robot_model,
+@@ -23,9 +23,9 @@ class SimWrapper:
+         self.robot_model = robot_model
+         self.config = config
+ 
+-        init_channel(config=self.config)
+-
+         # Create simulator using factory
++        # BaseSimulator initializes the DDS channel. Initializing it here as
++        # well makes CycloneDDS reject the second domain initialization.
+         self.sim = SimulatorFactory.create_simulator(
+             config=self.config,
+             env_name=env_name,
+@@ -65,4 +65,4 @@ def main(config: ArgsConfig):
+ 
+ if __name__ == "__main__":
+     config = tyro.cli(ArgsConfig)
+-    main(config)
+\ No newline at end of file
++    main(config)
+diff --git a/gear_sonic/utils/mujoco_sim/base_sim.py b/gear_sonic/utils/mujoco_sim/base_sim.py
+index fe8f4a0..c983d55 100644
+--- a/gear_sonic/utils/mujoco_sim/base_sim.py
++++ b/gear_sonic/utils/mujoco_sim/base_sim.py
+@@ -391,6 +391,18 @@ class DefaultEnv:
+         self.unitree_bridge.PublishLowState(self.obs)
+         if self.unitree_bridge.joystick:
+             self.unitree_bridge.PublishWirelessController()
++        if (
++            self.elastic_band
++            and self.elastic_band.enable
++            and self.config.get("DROP_BAND_ON_LOW_CMD", False)
++            and self.unitree_bridge.low_cmd_received
++        ):
++            now = time.monotonic()
++            if not hasattr(self, "_first_low_cmd_time"):
++                self._first_low_cmd_time = now
++            if now - self._first_low_cmd_time >= self.config.get("DROP_BAND_DELAY_S", 5.0):
++                self.elastic_band.enable = False
++                print("Simulation support band released after stable low-level control")
+         if self.elastic_band:
+             if self.elastic_band.enable and self.use_floating_root_link:
+                 pose = np.concatenate(
+diff --git a/gear_sonic/utils/mujoco_sim/configs.py b/gear_sonic/utils/mujoco_sim/configs.py
+index 5ec03fa..11449ad 100644
+--- a/gear_sonic/utils/mujoco_sim/configs.py
++++ b/gear_sonic/utils/mujoco_sim/configs.py
+@@ -72,6 +72,8 @@ def override_wbc_config(
+         "SIMULATE_DT": 1 / float(config.sim_frequency),
+         "ENABLE_OFFSCREEN": config.enable_offscreen,
+         "ENABLE_ONSCREEN": config.enable_onscreen,
++        "DROP_BAND_ON_LOW_CMD": config.drop_band_on_low_cmd,
++        "DROP_BAND_DELAY_S": config.drop_band_delay_s,
+         "model_path": config.wbc_model_path,
+         "enable_waist": config.enable_waist,
+         "with_hands": config.with_hands,
+@@ -158,6 +160,12 @@ class BaseConfig(ArgsConfigTemplate):
+     enable_onscreen: bool = True
+     """Whether to enable onscreen rendering."""
+ 
++    drop_band_on_low_cmd: bool = False
++    """Release the simulation support band when low-level commands first arrive."""
++
++    drop_band_delay_s: float = 5.0
++    """Seconds of low-level control to wait before releasing the support band."""
++
+     enable_teleop_evaluator: bool = False
+     """Whether to enable teleop evaluator."""
+ 
+diff --git a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/keyboard_handler.hpp b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/keyboard_handler.hpp
+index d1ee8bd..ff500ff 100644
+--- a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/keyboard_handler.hpp
++++ b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/keyboard_handler.hpp
+@@ -55,6 +55,7 @@
+ #include <thread>
+ #include <chrono>
+ #include <cstdlib>
++#include <sys/stat.h>
+ #include "input_interface.hpp"
+ 
+ /**
+@@ -131,10 +132,20 @@ class SimpleKeyboard : public InputInterface {
+       tcsetattr(STDIN_FILENO, TCSANOW, &new_termios);
+       fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK);  // Non-blocking reads
+       type_ = InputType::KEYBOARD;
++      // Optional local FIFO lets an odometry script send the same keys as the
++      // operator, without changing the proven keyboard startup path.
++      if (const char* path = std::getenv("SONIC_KEY_FIFO")) {
++        struct stat info{};
++        if (stat(path, &info) == 0 && S_ISFIFO(info.st_mode) && info.st_uid == getuid()) {
++          bridge_fd_ = open(path, O_RDONLY | O_NONBLOCK);
++          if (bridge_fd_ >= 0) std::cout << "[SimpleKeyboard] Local key FIFO ready: " << path << std::endl;
++        }
++      }
+     }
+ 
+     /// Restore original terminal settings on destruction.
+     ~SimpleKeyboard() {
++      if (bridge_fd_ >= 0) close(bridge_fd_);
+       tcsetattr(STDIN_FILENO, TCSANOW, &old_termios_);
+     }
+ 
+@@ -174,7 +185,7 @@ class SimpleKeyboard : public InputInterface {
+ 
+       // Read keyboard input (using shared buffered reading)
+       char ch;
+-      while (ReadStdinChar(ch)) {
++      while (ReadStdinChar(ch) || ReadBridgeChar(ch)) {
+         if (use_planner) {
+             switch (ch) {
+                 case 'r':
+@@ -205,6 +216,12 @@ class SimpleKeyboard : public InputInterface {
+                 case '(': if(planner_use_movement_speed != -1) { planner_use_movement_speed = planner_use_movement_speed - 0.1; } break; // Delta speed up
+                 case '0':
+                 case ')': if(planner_use_movement_speed != -1) { planner_use_movement_speed = planner_use_movement_speed + 0.1; } break; // Delta speed down
++                case 'y':
++                case 'Y':
++                  planner_use_movement_mode = LocomotionMode::SLOW_WALK;
++                  planner_use_movement_speed = 0.5;
++                  std::cout << "[SimpleKeyboard] Slow-walk target speed: 0.5 m/s" << std::endl;
++                  break;
+                 case 'n':
+                 case 'N': motion_set_index = (motion_set_index + 1) % 4; 
+                           current_motion_set = get_motion_set(motion_set_index); 
+@@ -321,6 +338,12 @@ class SimpleKeyboard : public InputInterface {
+         }
+         
+       }
++      if (bridge_walk_active_ &&
++          std::chrono::steady_clock::now() - last_bridge_walk_ > std::chrono::milliseconds(600)) {
++        bridge_walk_active_ = false;
++        planner_emergency_stop = true;
++        std::cout << "[SimpleKeyboard] Key FIFO walk heartbeat expired; resetting momentum" << std::endl;
++      }
+     }
+ 
+     // Override the handle_input function from InputInterface
+@@ -695,6 +718,20 @@ class SimpleKeyboard : public InputInterface {
+ 
+ 
+   private:
++    bool ReadBridgeChar(char& ch) {
++      if (bridge_fd_ < 0 || read(bridge_fd_, &ch, 1) <= 0) return false;
++      if (ch == 'w' || ch == 'W') {
++        bridge_walk_active_ = true;
++        last_bridge_walk_ = std::chrono::steady_clock::now();
++      } else if (ch == 'r' || ch == 'R') {
++        bridge_walk_active_ = false;
++      }
++      return true;
++    }
++
++    int bridge_fd_ = -1;
++    bool bridge_walk_active_ = false;
++    std::chrono::steady_clock::time_point last_bridge_walk_{};
+     struct termios old_termios_;
+ };
+ 
+diff --git a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_manager.hpp b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_manager.hpp
+index 6917e59..ac707a2 100644
+--- a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_manager.hpp
++++ b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/include/input_interface/zmq_manager.hpp
+@@ -525,7 +525,6 @@ class ZMQManager : public InputInterface {
+ 
+       // Handle start control
+       if (start_control_ && !operator_state.start) {
+-        operator_state.start = true;
+         {
+           std::lock_guard<std::mutex> lock(current_motion_mutex);
+           operator_state.play = false;
+@@ -572,6 +571,11 @@ class ZMQManager : public InputInterface {
+           std::lock_guard<std::mutex> lock(current_motion_mutex);
+           operator_state.play = true;
+         }
++        // The control thread checks operator_state.start independently. Publish
++        // it only after the first planner motion has been copied into
++        // current_motion; otherwise its first encoder observation can read the
++        // previous (or empty) motion and stop the whole controller.
++        operator_state.start = true;
+       }
+ 
+       // Apply planner commands if planner is ready
+diff --git a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp
+index c83a586..74a4104 100644
+--- a/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp
++++ b/gear_sonic_deploy/src/g1/g1_deploy_onnx_ref/src/g1_deploy_onnx_ref.cpp
+@@ -3616,6 +3616,13 @@ class G1Deploy {
+                 throw std::runtime_error("Error when initializing planner");
+               }
+ 
++              // The encoder needs a reference on the first control tick. Copy
++              // the initial planner output now; the normal frame-advance path
++              // would otherwise run only after that tick's observation step.
++              if (!CurrentFrameAdvancement() || planner_motion_->timesteps == 0) {
++                throw std::runtime_error("Initial planner motion is empty");
++              }
++
+               std::cout << "Planner initialized successfully!" << std::endl;
+               
+               // Start recording session for planner motion (if enabled)
+@@ -3856,6 +3863,18 @@ class G1Deploy {
+           // before the policy is activated (ZMQ PUB has no persistence).
+           for (auto& oi : output_interfaces_) { if (oi) oi->publish_config(); }
+           if (operator_state.start) {
++            if (planner_ && planner_->planner_state_.enabled) {
++              std::lock_guard<std::mutex> lock(current_motion_mutex_);
++              if (!planner_->planner_state_.initialized || !current_motion_ ||
++                  current_motion_->name != "planner_motion" ||
++                  current_motion_->timesteps == 0 ||
++                  current_motion_->GetNumBodyQuaternions() == 0) {
++                // The input thread may request control while the planner's
++                // initial animation is still being copied. Keep the INIT
++                // standing command until a complete reference is available.
++                break;
++              }
++            }
+             // Warn if starting control in token mode without tokens, but allow it
+             if (initial_encoder_mode_ == -1 && !first_token_received_) {
+               static int warn_count = 0;
